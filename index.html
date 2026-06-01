@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐾 Convey Office — AI Operations Hub</title>
+<style>
+  :root{
+    --bg:#0c1422; --panel:#121d31; --panel2:#16243c; --panel3:#1b2c49;
+    --ink:#e8f0ff; --sub:#8ea3c6; --dim:#5d7194; --line:#23344f;
+    --gold:#f0b840; --green:#36d399; --red:#ff6b6b; --blue:#52a8ff; --amber:#ffb454;
+    --purple:#b48cff; --pink:#ff8ec7; --teal:#3fd6c8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI","Noto Sans Thai",Sarabun,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:13px}
+  .app{display:grid;grid-template-rows:auto 1fr auto;min-height:100vh}
+
+  .topbar{display:flex;align-items:center;gap:18px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .brand{display:flex;align-items:center;gap:11px;min-width:200px}
+  .brand .ic{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--gold),#ff8a5c);display:grid;place-items:center;font-size:20px}
+  .brand .t1{font-size:15px;font-weight:700;line-height:1.1}.brand .t2{font-size:11px;color:var(--sub)}
+  nav.tabs{display:flex;gap:4px;flex:1}
+  nav.tabs button{background:none;border:none;color:var(--sub);font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:8px;cursor:pointer;font-family:inherit}
+  nav.tabs button.active{background:var(--panel3);color:var(--ink)}nav.tabs button:hover{color:var(--ink)}
+  .topctrl{display:flex;align-items:center;gap:8px}
+  .btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:7px 14px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;font-family:inherit}
+  .btn.g{background:rgba(54,211,153,.15);border-color:rgba(54,211,153,.4);color:var(--green)}
+  .btn.r{background:rgba(255,107,107,.12);border-color:rgba(255,107,107,.35);color:var(--red)}
+  .runbadge{display:flex;align-items:center;gap:7px;background:rgba(54,211,153,.12);border:1px solid rgba(54,211,153,.35);color:var(--green);padding:6px 12px;border-radius:8px;font-weight:700;font-size:12px}
+  .runbadge .led{width:9px;height:9px;border-radius:2px;background:var(--green);box-shadow:0 0 8px var(--green)}
+
+  .main{display:grid;grid-template-columns:280px 1fr;gap:14px;padding:14px}
+  @media(max-width:1000px){.main{grid-template-columns:1fr}}
+  .side{display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .card h4{font-size:11px;letter-spacing:1.2px;color:var(--sub);text-transform:uppercase;margin-bottom:11px;display:flex;justify-content:space-between;align-items:center}
+  .card h4 .live{color:var(--green);font-size:10px;display:flex;align-items:center;gap:5px}
+  .card h4 .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
+  .project-logo{height:84px;border-radius:10px;background:radial-gradient(120px 60px at 50% 20%,#2a3c52,#16243c);border:1px solid var(--line);display:grid;place-items:center;gap:3px;margin-bottom:12px}
+  .project-logo .big{font-size:30px}.project-logo .nm{font-weight:800;letter-spacing:2px;font-size:13px;color:var(--gold)}.project-logo .br{font-size:9px;color:var(--sub);letter-spacing:3px}
+  .meter .lab{display:flex;justify-content:space-between;font-size:11.5px;color:var(--sub);margin-bottom:6px}.meter .lab b{color:var(--ink);font-size:14px}
+  .bar{height:7px;border-radius:5px;background:var(--panel3);overflow:hidden}.bar>i{display:block;height:100%;width:72%;border-radius:5px;background:linear-gradient(90deg,var(--green),var(--teal))}
+  .taskrow{display:flex;align-items:center;gap:10px;padding:7px 0}
+  .taskrow .sq{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:14px;flex:none}
+  .taskrow .nm{font-size:12.5px;font-weight:600}.taskrow .ds{font-size:10.5px;color:var(--dim)}.taskrow .val{margin-left:auto;font-weight:700;font-size:13px}
+  .agentsel{display:flex;gap:7px;margin-bottom:10px}
+  .agentsel select{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 9px;font-size:12px;font-family:inherit}
+  .agentsel .add{background:var(--panel3);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:0 13px;cursor:pointer;font-weight:700}
+  .agent{border-top:1px solid var(--line);padding:10px 0 4px}.agent .top{display:flex;align-items:center;gap:8px}
+  .agent .dotc{width:8px;height:8px;border-radius:50%;flex:none}.agent .anm{font-weight:700;font-size:12.5px}.agent .arole{font-size:10.5px;color:var(--sub);margin-left:auto}
+  .agent .pair{font-size:10.5px;color:var(--green);margin:3px 0 8px 16px}.agent .acts{display:flex;gap:6px;margin-left:16px}
+  .mini{font-size:10.5px;padding:4px 9px;border-radius:6px;cursor:pointer;border:1px solid var(--line);font-weight:600;font-family:inherit}
+  .mini.s{background:rgba(54,211,153,.13);border-color:rgba(54,211,153,.35);color:var(--green)}
+  .mini.x{background:rgba(255,107,107,.1);border-color:rgba(255,107,107,.3);color:var(--red)}.mini.c{background:var(--panel2);color:var(--sub)}
+
+  .stage-wrap{display:flex;flex-direction:column;gap:14px}
+  .acct{display:flex;gap:18px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 16px}
+  .acct .it .l{font-size:10px;color:var(--sub);letter-spacing:.5px;text-transform:uppercase}.acct .it .v{font-size:16px;font-weight:800;margin-top:1px}
+  .v.g{color:var(--green)}.v.r{color:var(--red)}.v.b{color:var(--blue)}.v.gd{color:var(--gold)}
+
+  /* ===== SCENE (single image + positioned cards) ===== */
+  .stage{position:relative;border-radius:16px;border:1px solid var(--line);background:#22303c;line-height:0}
+  .stage img.scene{width:100%;display:block;border-radius:16px}
+  .stage img.scene.broken{display:none}
+  .scene-fb{display:none;min-height:520px;line-height:1.6;padding:40px;text-align:center;color:var(--sub);flex-direction:column;align-items:center;justify-content:center;gap:10px}
+  .stage img.scene.broken ~ .scene-fb{display:flex}
+  .scene-fb .em{font-size:46px}.scene-fb code{color:var(--gold);background:rgba(0,0,0,.3);padding:2px 8px;border-radius:5px}
+
+  .pins{position:absolute;inset:0;z-index:3}
+  /* clickable hotspot over each person (names are baked into the image) */
+  .pin{position:absolute;transform:translate(-50%,-50%);cursor:pointer;width:13%;height:24%;border-radius:14px}
+  .pin:hover{z-index:30;background:rgba(240,184,64,.12);outline:2px solid rgba(240,184,64,.5);outline-offset:-2px}
+  /* full detail card (NOT shrunk) — shown on hover, anchored above the person */
+  .pin .scard{position:absolute;left:50%;bottom:calc(100% - 6px);transform:translateX(-50%) translateY(6px);
+    width:230px;background:rgba(9,15,27,.97);border:1px solid var(--gold);border-radius:11px;padding:10px 13px;
+    box-shadow:0 16px 40px rgba(0,0,0,.75);opacity:0;visibility:hidden;transition:.13s;pointer-events:none;line-height:1.45}
+  .pin:hover .scard{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+  /* flip card below if the person is in the top rows */
+  .pin.below .scard{bottom:auto;top:calc(100% - 6px);transform:translateX(-50%) translateY(-6px)}
+  .pin.below:hover .scard{transform:translateX(-50%) translateY(0)}
+  .pin .scard::after{content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:7px solid transparent;border-top-color:var(--gold);border-bottom:0}
+  .pin.below .scard::after{bottom:auto;top:-7px;border-top:0;border-bottom-color:var(--gold)}
+  .scard .h{display:flex;align-items:center;gap:6px;font-weight:700;font-size:12.5px;margin-bottom:7px}
+  .scard .h .tag{margin-left:auto;font-size:9px;padding:2px 7px;border-radius:10px}
+  .t-live{background:rgba(54,211,153,.16);color:var(--green)}.t-build{background:rgba(255,180,84,.16);color:var(--amber)}.t-idle{background:rgba(93,113,148,.18);color:var(--dim)}
+  .scard .ln{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);padding:2px 0}.scard .ln b{color:var(--ink);font-weight:600;text-align:right}
+  .scard .pnl{display:flex;justify-content:space-between;font-size:11px;margin-top:6px;border-top:1px solid var(--line);padding-top:6px}.scard .pnl .ok{color:var(--green);font-weight:700}
+
+  .ticker{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;padding:0 14px 16px}
+  @media(max-width:1000px){.ticker{grid-template-columns:1fr}}
+  .feed{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .feed .hh{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+  .feed .hh .pill{background:var(--panel3);border-radius:7px;padding:4px 10px;font-size:11px;font-weight:700}.feed .hh .cnt{color:var(--sub);font-size:11px}
+  .frow{display:grid;grid-template-columns:62px 110px 1fr auto;gap:10px;font-size:11.5px;padding:6px 0;border-bottom:1px dashed var(--line);align-items:center}
+  .frow:last-child{border:none}.frow .tm{color:var(--dim);font-family:ui-monospace,monospace}.frow .who{font-weight:700}.frow .ds{color:var(--sub)}
+  .frow .st{font-weight:700;font-size:11px}.st.ok{color:var(--green)}.st.warn{color:var(--amber)}.st.info{color:var(--blue)}
+
+  .modal{position:fixed;inset:0;background:rgba(8,14,26,.74);backdrop-filter:blur(4px);display:none;place-items:center;padding:20px;z-index:60}
+  .modal.show{display:grid}
+  .sheet{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:440px;width:100%;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.6)}
+  .sheet .hd{display:flex;align-items:center;gap:13px;padding:16px 18px;position:relative}
+  .sheet .hd .x{position:absolute;top:13px;right:16px;cursor:pointer;font-size:20px;opacity:.85}
+  .sheet .hd .pic{width:74px;height:70px;border-radius:12px;background:rgba(0,0,0,.25) center/contain no-repeat;flex:none}
+  .sheet h3{font-size:18px}.sheet .role{font-size:12px;opacity:.92}
+  .sheet .bd{padding:0 18px 18px}
+  .sheet .moto{font-style:italic;color:var(--sub);font-size:12.5px;border-left:3px solid var(--gold);padding-left:10px;margin-bottom:12px}
+  .sheet b.lbl{color:var(--gold);font-size:11px;letter-spacing:.5px}
+  .sheet ul{list-style:none;margin-top:7px}.sheet li{font-size:12.5px;padding:3px 0 3px 17px;position:relative;color:var(--sub);line-height:1.5}
+  .sheet li::before{content:"›";position:absolute;left:2px;color:var(--gold);font-weight:700}
+  .cmd2{margin-top:13px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--sub)}.cmd2 code{color:var(--gold);font-weight:700}
+  .hint{font-size:11px;color:var(--dim);padding:2px 2px 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><div class="ic">🐾</div><div><div class="t1">Convey Office</div><div class="t2">AI Operations Hub · Pet Relocation</div></div></div>
+    <nav class="tabs">
+      <button class="active">DASHBOARD</button>
+      <button onclick="alert('สลับ tab — เดโม')">TEAM</button>
+      <button onclick="alert('สลับ tab — เดโม')">PIPELINE</button>
+      <button onclick="alert('สลับ tab — เดโม')">CASES</button>
+      <button onclick="alert('สลับ tab — เดโม')">FINANCE</button>
+    </nav>
+    <div class="topctrl">
+      <span id="upd" class="t2" style="margin-right:6px"></span>
+      <button class="btn g">Start</button><button class="btn r">Stop</button>
+      <div class="runbadge"><span class="led"></span> 9/9 staff online</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <aside class="side">
+      <div class="card"><h4>Project</h4>
+        <div class="project-logo"><div class="big">🐾</div><div class="nm">CONVEY</div><div class="br">PET RELOCATION</div></div>
+        <div class="meter"><div class="lab"><span>เคส/เดือน (เฉลี่ย)</span><b>83–110</b></div><div class="bar"><i></i></div></div>
+      </div>
+      <div class="card"><h4>Tasks <span class="live">LIVE</span></h4>
+        <div class="taskrow"><div class="sq" style="background:rgba(255,180,84,.15);color:var(--amber)">📋</div><div><div class="nm">เคสรอตรวจเอกสาร</div><div class="ds">รอ Ken verify</div></div><div class="val" style="color:var(--amber)">3</div></div>
+        <div class="taskrow"><div class="sq" style="background:rgba(82,168,255,.15);color:var(--blue)">📅</div><div><div class="nm">บินใน 3 วัน</div><div class="ds">เตือน Calendar</div></div><div class="val" style="color:var(--blue)">2</div></div>
+        <div class="taskrow"><div class="sq" style="background:rgba(255,107,107,.13);color:var(--red)">💰</div><div><div class="nm">Invoice ค้างชำระ</div><div class="ds">Bam ตามเก็บ</div></div><div class="val" style="color:var(--red)">1</div></div>
+      </div>
+      <div class="card"><h4>AI Agents <span style="color:var(--sub);font-size:10px">Multi-staff</span></h4>
+        <div class="agentsel"><select><option>Pipeline — Station 1+2 (live)</option><option>Station 3 Invoice (next)</option><option>Daily summary</option></select><button class="add" onclick="alert('เพิ่ม agent — เดโม')">+</button></div>
+        <div id="agentlist"></div>
+      </div>
+    </aside>
+
+    <section class="stage-wrap">
+      <div class="acct">
+        <div class="it"><div class="l">เคส Active</div><div class="v gd">8</div></div>
+        <div class="it"><div class="l">รายรับเดือนนี้</div><div class="v g">฿312,000</div></div>
+        <div class="it"><div class="l">กำไรสุทธิ</div><div class="v g">฿+96,400</div></div>
+        <div class="it"><div class="l">ค้างชำระ</div><div class="v r">฿18,000</div></div>
+        <div class="it"><div class="l">Pipeline HOLD</div><div class="v b">1</div></div>
+      </div>
+      <div class="stage" id="stage">
+        <img class="scene" id="scene" src="assets/scene3.jpg" alt="Convey Office"
+             onerror="this.classList.add('broken')">
+        <div class="scene-fb"><div class="em">🏢</div>
+          <div>ยังไม่พบไฟล์ฉากออฟฟิศ — กรุณาเซฟภาพเป็น <code>assets/office-scene3.png</code> แล้วรีเฟรช</div></div>
+        <div class="pins" id="pins"></div>
+      </div>
+      <div class="hint">💡 เอาเมาส์ชี้ตัวพนักงานเพื่อดูรายละเอียดงาน · คลิกเพื่อดูบทบาทเต็ม + วิธีเรียก @ชื่อ</div>
+    </section>
+  </div>
+
+  <div class="ticker">
+    <div class="feed"><div class="hh"><span class="pill">ACTIVITY FEED</span><span class="cnt" id="feedcnt"></span></div><div id="feed"></div></div>
+    <div class="feed"><div class="hh"><span class="pill">PIPELINE STATUS</span><span class="cnt">Station 1 → 6</span></div><div id="pipe"></div></div>
+  </div>
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)close_()"><div class="sheet" id="sheet"></div></div>
+
+<script>
+const ASSETS='assets/';
+/* พิกัดการ์ด (% ของฉาก) — top = ตำแหน่งหัวคนนั้น, left = กึ่งกลางการ์ด
+   ปรับได้ง่ายตรงนี้ถ้าวางไม่ตรง */
+/* พิกัดตรงหัวคนจริงในภาพ office-scene2 (% ของฉาก)
+   ภาพนี้มี 8 คน — Mint ไม่อยู่ในภาพ จึงวางไว้มุมล่างซ้าย (โต๊ะว่าง) + ทำ flag */
+/* พิกัดตรงตัวคนในภาพ office-scene3 (ชื่อฝังในภาพแล้ว) — % ของฉาก
+   ปรับง่ายตรงนี้ถ้า hotspot/การ์ดไม่ตรงคน */
+const POS={
+  mint:{x:30, y:33}, pui:{x:48, y:22}, vp:{x:86, y:28},
+  ben: {x:11, y:48}, ken:{x:31, y:60}, dol:{x:53, y:48},
+  pear:{x:70, y:55}, bam:{x:55, y:72}, nan:{x:90, y:73}
+};
+const NOT_IN_SCENE=[];
+const TEAM=[
+ {id:"ken",name:"Ken",th:"เคน",role:"Doc Verification",color:"#ffb454",status:"Running",tag:"t-live",
+  lines:[["กำลังตรวจ","CV-2026-05-012"],["Verdict","2 APPROVED · 1 รอ"],["Update","20:14 · 3 เคส"]],pnl:["ผ่าน","2/3"],
+  moto:"ตรวจให้ชัวร์ ดีกว่าแก้ทีหลัง — ไม่ชัวร์ ไม่ผ่าน",
+  duties:["ตรวจ health cert / vaccine / titer / permit","ตรวจ microchip 15 หลัก + เงื่อนไขปลายทาง","เทียบ checklist เอกสารต่อ jobType","ออก verdict: APPROVED / INCOMPLETE / NEEDS-REVIEW"]},
+ {id:"mint",name:"Mint",th:"มิ้นต์",role:"PA / เลขา CEO",color:"#52a8ff",status:"Running",tag:"t-live",
+  lines:[["งานวันนี้","แจ้ง 5 · นัด 2"],["Calendar","เตือนบิน 3 วัน ✓"],["Update","20:14 · briefing"]],pnl:["แจ้งแล้ว","5/5"],
+  moto:"งานไหลลื่น VP โฟกัสเรื่องใหญ่ ที่เหลือมิ้นต์จัดให้",
+  duties:["จัดตาราง / นัดหมาย / เตือนงาน VP","สรุปงานรายวัน + ภาพรวม pipeline","ประสานข้ามทีม + ร่าง email แทน VP","คุม briefing เช้า-เย็น"]},
+ {id:"ben",name:"Ben",th:"เบน",role:"Admin / ธุรการ",color:"#36d399",status:"Running",tag:"t-live",
+  lines:[["เปิดเคสใหม่","2 เคส"],["ใบอนุญาต","ยื่น 1 · เตรียม 1"],["Update","20:13 · ส่ง Ken"]],pnl:["เคส active","8"],
+  moto:"ลูกค้าถามมา ตอบให้ไว นัดให้ชัด ส่งต่อให้ถูกคน",
+  duties:["เปิดเคส + บันทึกข้อมูลสัตว์/เจ้าของ/route","เตรียม-ยื่นใบอนุญาต export/import","รวบรวมเอกสารครบก่อนส่ง Ken","ทำ Operations Report"]},
+ {id:"pui",name:"Pui",th:"ปุ้ย",role:"Operations",color:"#b48cff",status:"Running",tag:"t-live",
+  lines:[["Timeline","2 เคสคุมอยู่"],["จองไฟลท์","รอ VP อนุมัติ 1"],["Update","20:12 · นัด รพ. ✓"]],pnl:["บินสัปดาห์นี้","2"],
+  moto:"ทุกงานมีแผน ทุกแผนมี Plan B",
+  duties:["วาง timeline ย้อนจากวันบิน","ประสาน รพ.สัตว์ + จองไฟลท์/cargo/IATA crate","คุมหน้างานวันบิน","ประสาน broker เคลียร์ศุลกากร (import)"]},
+ {id:"dol",name:"Dol",th:"ดล",role:"Driver / ขนส่ง",color:"#ff8ec7",status:"On route",tag:"t-live",
+  lines:[["งานวันนี้","รับ-ส่ง 3 จุด"],["ตำแหน่ง","→ สุวรรณภูมิ"],["Update","20:10 · สัตว์ปลอดภัย"]],pnl:["ส่งมอบ","2/3"],
+  moto:"ถึงตรงเวลา สัตว์ปลอดภัย ลูกค้าสบายใจ",
+  duties:["รับ-ส่งสัตว์ บ้าน↔คลินิก↔สนามบิน","ดูแลสัตว์ระหว่างขนส่ง (อุณหภูมิ/ความเครียด)","ตรวจ crate ก่อนเดินทาง","รายงานสถานะ real-time ให้ Pui"]},
+ {id:"bam",name:"Bam",th:"แบม",role:"Accounting",color:"#2fae84",status:"Running",tag:"t-live",
+  lines:[["Invoice","ออก draft 2"],["รายรับวันนี้","฿42,000"],["ค้างชำระ","฿18,000 · ตาม 1"]],pnl:["กำไรวันนี้","฿+13,200"],
+  moto:"เลขต้องตรง เอกสารต้องครบ ก่อนเงินจะออก",
+  duties:["ออก Invoice / ใบเสร็จ / ใบเสนอราคา","บันทึกรายรับ-รายจ่าย (sellPrice + costs)","สรุปกำไร-ขาดทุน ต่องาน/วัน/เดือน","ติดตามยอดค้างชำระ"]},
+ {id:"pear",name:"Pear",th:"แพร",role:"Sales / Marketing",color:"#ff6b6b",status:"Running",tag:"t-live",
+  lines:[["Lead ใหม่","4 · qualify 2"],["คอนเทนต์","โพสต์ 1 วันนี้"],["ปิดดีล","1 → ส่ง Ben"]],pnl:["lead→ดีล","25%"],
+  moto:"เข้าใจลูกค้า สื่อสารให้โดน ปิดการขายให้จบ",
+  duties:["รับ lead / qualify / ปิดการขาย","ทำคอนเทนต์ FB/IG/TikTok","ดูแล lead + follow up","คุม brand voice อบอุ่น+มืออาชีพ"]},
+ {id:"nan",name:"Nan",th:"แนน",role:"Research / Filing",color:"#4f97e8",status:"Running",tag:"t-live",
+  lines:[["Research","กฎนำเข้าญี่ปุ่น ✓"],["จัดไฟล์","3 เคสเข้า Drive"],["Update","20:08 · อ้างแหล่ง"]],pnl:["KB updated","✓"],
+  moto:"ข้อมูลมีที่มา จัดเก็บเป็นที่ หาเจอใน 1 นาที",
+  duties:["ค้นกฎ regulation ปลายทาง (อ้างแหล่งทางการ)","จัดเก็บไฟล์เข้า Drive (ตั้งชื่อตามกฎ)","ทำ knowledge base / FAQ","สนับสนุนข้อมูลให้ Ken / Ben"]},
+ {id:"vp",name:"VP",th:"วีพี",role:"CEO",color:"#f0b840",boss:true,status:"Online",tag:"t-live",
+  lines:[["อนุมัติรอ","Invoice 2 · ไฟลท์ 1"],["ดีลถือเอง","import 3 เคส"],["โฟกัส","รันด้วยระบบ"]],pnl:["ทีม online","9/9"],
+  moto:"นักธุรกิจสายลุย บริหารงานด้วยระบบ บริหารชีวิตด้วยเป้าหมาย",
+  duties:["ตัดสินใจเชิงกลยุทธ์ + ถือดีลสำคัญ","อนุมัติ Invoice / งานที่ NEEDS-REVIEW","กำหนดทิศทางทีม + transformation"]},
+];
+
+const pins=document.getElementById('pins');
+TEAM.forEach(m=>{
+  const p=POS[m.id]||{x:50,y:50};
+  const el=document.createElement('div');el.className='pin'+(p.y<36?' below':'');
+  el.style.left=p.x+'%';el.style.top=p.y+'%';
+  el.onclick=()=>open_(m.id);
+  el.innerHTML=`<div class="scard">
+      <div class="h"><span style="color:${m.color}">${m.boss?'👑 ':''}${m.th} · ${m.name}</span><span class="tag ${m.tag}">${m.status}</span></div>
+      ${m.lines.map(l=>`<div class="ln"><span>${l[0]}</span><b>${l[1]}</b></div>`).join('')}
+      <div class="pnl"><span>${m.pnl[0]}</span><span class="ok">${m.pnl[1]}</span></div></div>`;
+  pins.appendChild(el);
+});
+
+const al=document.getElementById('agentlist');
+[["Ken","Doc Verify","#ffb454","Mint"],["Bam","Invoice","#2fae84","Nan"],["Pear","Sales","#ff6b6b","Ben"]].forEach(a=>{
+  const d=document.createElement('div');d.className='agent';
+  d.innerHTML=`<div class="top"><span class="dotc" style="background:${a[2]};box-shadow:0 0 6px ${a[2]}"></span><span class="anm">${a[0]}</span><span class="arole">${a[1]}</span></div>
+    <div class="pair">⇄ คู่งานกับ ${a[3]}</div>
+    <div class="acts"><span class="mini s">Start</span><span class="mini x">Stop</span><span class="mini c">Settings</span></div>`;
+  al.appendChild(d);
+});
+
+const FEED=[
+ ["20:14","Ken","ตรวจ CV-2026-05-012 → APPROVED 2 รายการ","ok","APPROVED"],
+ ["20:13","Mint","ส่ง email แจ้งงานใหม่ + วางแผน Calendar","info","SENT"],
+ ["20:12","Pui","นัด รพ.สัตว์ titer เคส Bella เรียบร้อย","ok","BOOKED"],
+ ["20:10","Dol","ออกเดินทาง → สนามบิน · สัตว์ปลอดภัย","info","ON ROUTE"],
+ ["20:08","Nan","อัปเดต KB: กฎนำเข้าแมวญี่ปุ่น (อ้างแหล่ง)","ok","FILED"],
+ ["20:05","Bam","ออก Invoice draft IV-202605-0042","warn","DRAFT"],
+ ["19:58","Ken","เคส CV-...015 → ขาด titer result","warn","HOLD"],
+];
+const feed=document.getElementById('feed');
+FEED.forEach(f=>{const r=document.createElement('div');r.className='frow';
+  r.innerHTML=`<span class="tm">${f[0]}</span><span class="who">${f[1]}</span><span class="ds">${f[2]}</span><span class="st ${f[3]}">${f[4]}</span>`;feed.appendChild(r);});
+document.getElementById('feedcnt').textContent=FEED.length+' รายการวันนี้';
+
+const PIPE=[["1","Ken","ตรวจเอกสาร","t-build","กำลังสร้าง"],["2","Mint","แจ้ง+Calendar","t-build","กำลังสร้าง"],
+ ["3","Bam","ออก Invoice","t-idle","ถัดไป"],["4","Nan","จัดไฟล์","t-idle","ถัดไป"],
+ ["5","Bam","สรุปเงินรายวัน","t-idle","ถัดไป"],["6","Mint","สรุป Dashboard","t-idle","ถัดไป"]];
+const pipe=document.getElementById('pipe');
+PIPE.forEach(p=>{const r=document.createElement('div');r.className='frow';r.style.gridTemplateColumns="36px 70px 1fr auto";
+  r.innerHTML=`<span class="tm">ST${p[0]}</span><span class="who">${p[1]}</span><span class="ds">${p[2]}</span>
+   <span class="tag ${p[3]}" style="font-size:9px;padding:2px 8px;border-radius:10px">${p[4]}</span>`;pipe.appendChild(r);});
+
+function open_(id){const m=TEAM.find(x=>x.id===id);
+  document.getElementById('sheet').innerHTML=`
+   <div class="hd" style="background:linear-gradient(135deg,${m.color}cc,${m.color}55)">
+     <span class="x" onclick="close_()">✕</span>
+     <div class="pic" style="background-image:url('${ASSETS}${m.id}.png')"></div>
+     <div><h3>${m.boss?'👑 ':''}${m.th} (${m.name})</h3><div class="role">${m.role}</div></div></div>
+   <div class="bd"><div class="moto">"${m.moto}"</div>
+     <b class="lbl">หน้าที่หลัก</b><ul>${m.duties.map(d=>`<li>${d}</li>`).join('')}</ul>
+     ${m.boss?'':`<div class="cmd2">เรียกใช้: พิมพ์ <code>@${m.name}</code> ในแชทแล้วสั่งงานได้เลย</div>`}</div>`;
+  document.getElementById('modal').classList.add('show');}
+function close_(){document.getElementById('modal').classList.remove('show');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close_();});
+
+function tick(){const n=new Date();
+  document.getElementById('upd').textContent='Updated '+n.toLocaleString('th-TH',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
